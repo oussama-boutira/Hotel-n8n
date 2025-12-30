@@ -1,0 +1,228 @@
+{
+  "name": "My workflow 28",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook/scrape",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        80
+      ],
+      "id": "f9134dff-458d-44cb-a5ff-036019772656",
+      "webhookId": "8ccb95fa-3fee-402c-9a8e-c00d15eaa436"
+    },
+    {
+      "parameters": {
+        "authentication": "queryAuth",
+        "url": "https://serpapi.com/search.json",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "engine",
+              "value": "google_maps"
+            },
+            {
+              "name": "q",
+              "value": "= {{$node[\"Webhook\"].json[\"body\"][\"keyword\"]}} in {{$node[\"Webhook\"].json[\"body\"][\"city\"]}}"
+            },
+            {
+              "name": "type",
+              "value": "search"
+            }
+          ]
+        }
+      },
+      "name": "SerpAPI Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        80
+      ],
+      "id": "d6899ab2-bb1c-4256-9ae1-67fcb45bc93e",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "yKXHQ4cmv78sRlpV",
+          "name": "Query Auth account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1De7XSybchpAk_Mne-lQVgN0EmchODsboeT_1lfkG860",
+        "range": "A:M",
+        "options": {}
+      },
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        160,
+        80
+      ],
+      "id": "f99263b1-0a4f-418c-83a2-5185872e028b",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wRhmcvNPLgV5UD57",
+          "name": "Google Sheets account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Scraping completed\",\n  \"sheetUrl\": \"https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID\"\n}",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -80
+      ],
+      "id": "e4ee48a7-11fe-45d1-a374-8b3666b73930"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "local_results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        80
+      ],
+      "id": "e350c24f-295c-4b29-902c-b201a88fc9db",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "tableId": "scraping",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $json.title ?? null }}"
+            },
+            {
+              "fieldId": "website",
+              "fieldValue": "={{ $json.website ?? null }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $json.phone ?? null }}"
+            },
+            {
+              "fieldId": "type",
+              "fieldValue": "={{ $json.type ?? null }}"
+            },
+            {
+              "fieldId": "reviews",
+              "fieldValue": "={{ $json.reviews ?? null }}"
+            },
+            {
+              "fieldId": "rating",
+              "fieldValue": "={{ $json.rating ?? null }}"
+            },
+            {
+              "fieldId": "address",
+              "fieldValue": "={{ $json.address ?? null }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        176,
+        272
+      ],
+      "id": "412efc3a-2272-4982-938f-5c40cd08f1c0",
+      "name": "Create a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "R9nNixRzK5G7IW9a",
+          "name": "Supabase account 6"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "SerpAPI Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d839b94c-be4e-4c8d-b774-8094e5462162",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6fba02c56f732391825a81b0d3eb33212632413b406e8a0f3fe5b1cfa7369a99"
+  },
+  "id": "6vxgbz8u29SYgsw3",
+  "tags": []
+}
